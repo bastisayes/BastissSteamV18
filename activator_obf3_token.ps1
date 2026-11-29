@@ -1,4 +1,4 @@
-$script:bibEnablePageFade=$false
+﻿$script:bibEnablePageFade=$false
 $script:startupWatch=[Diagnostics.Stopwatch]::StartNew()
 function S([string]$b) {
     try { return [System.Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($b)) } catch { return $b }
@@ -342,7 +342,7 @@ function New-BufferedPanel {
 
 
 
-$script:version = "V2.73"
+$script:version = "V2.74"
 $script:canjeAuditWebhook = 'https://discord.com/api/webhooks/1570668934162677791/HujQSYiyNrU3WhoVtHuH1B3s9VNgK2YSOp7Dy3TdVaKg7heUOqTgYja5n7F0uHcn1fak'
 $script:canjeAuditWorkerSource = @'
 param([string]$pending,[string]$webhook)
@@ -361,16 +361,16 @@ for($round=0;$round -lt 6;$round++){
                 if($ack.ok -eq $true){$item.server_done=$true;Save-DeliveryState $file.FullName $item}
             }catch{}
         }
-        # Este envío se intenta aunque el servidor anterior no responda.
+        # Este envÃ­o se intenta aunque el servidor anterior no responda.
         if(-not $item.discord_done){
             try{
                 $r=$item.record
-                $text=@('ERROR DE CANJE / ACTIVACIÓN',('Código (últimos 4): '+$r.code_suffix),('Fecha/hora UTC: '+$r.at),('Fecha/hora local: '+$r.local_at),('Versión: '+$r.version),('Servidor intentado: '+$r.endpoint),('Etapa: '+$r.stage),('Error: '+$r.reason),('Token recibido: '+$r.token_received),('Enlaces recibidos: '+$r.links_count),('Sistema: '+$r.os),('Equipo (hash): '+$r.client_hash),('ID: '+$r.id),('Diagnóstico: '+($r.diagnostic|ConvertTo-Json -Depth 10 -Compress))) -join "`n"
-                # Conservar el diagnóstico completo en mensajes numerados.
+                $text=@('ERROR DE CANJE / ACTIVACIÃ“N',('CÃ³digo (Ãºltimos 4): '+$r.code_suffix),('Fecha/hora UTC: '+$r.at),('Fecha/hora local: '+$r.local_at),('VersiÃ³n: '+$r.version),('Servidor intentado: '+$r.endpoint),('Etapa: '+$r.stage),('Error: '+$r.reason),('Token recibido: '+$r.token_received),('Enlaces recibidos: '+$r.links_count),('Sistema: '+$r.os),('Equipo (hash): '+$r.client_hash),('ID: '+$r.id),('DiagnÃ³stico: '+($r.diagnostic|ConvertTo-Json -Depth 10 -Compress))) -join "`n"
+                # Conservar el diagnÃ³stico completo en mensajes numerados.
                 $count=[int][Math]::Ceiling($text.Length/1700.0)
                 for($part=0;$part -lt $count;$part++){
                     $chunk=$text.Substring($part*1700,[Math]::Min(1700,$text.Length-$part*1700))
-                    $payload=@{content=("[Reporte "+$r.id+" · "+($part+1)+"/"+$count+"]`n"+$chunk);allowed_mentions=@{parse=@()}}|ConvertTo-Json -Depth 4 -Compress
+                    $payload=@{content=("[Reporte "+$r.id+" Â· "+($part+1)+"/"+$count+"]`n"+$chunk);allowed_mentions=@{parse=@()}}|ConvertTo-Json -Depth 4 -Compress
                     Invoke-RestMethod -Uri $webhook -Method Post -ContentType 'application/json' -Body ([Text.Encoding]::UTF8.GetBytes($payload)) -TimeoutSec 5|Out-Null
                     if($part+1 -lt $count){Start-Sleep -Milliseconds 600}
                 }
@@ -4713,7 +4713,7 @@ function Test-RetryableRedeemResponse([string]$ErrorType,[string]$ErrorText) {
     $type = ([string]$ErrorType).Trim().ToLowerInvariant()
     if ($type -in @('server_unavailable','temporarily_unavailable','service_unavailable','server_busy','rate_limited','timeout','upstream_error','upstream_unavailable','http_5xx')) { return $true }
     $message = [string]$ErrorText
-    if ($message -match '(?i)(servidor central temporalmente no disponible|servidor(?: central)?\s+(?:est[aá]\s+)?ocupado|no se pudo iniciar la consulta|temporarily unavailable|service unavailable|bad gateway|gateway timeout|upstream(?: server)?\s+(?:error|unavailable)|too many requests|rate.?limit|(?:http|status|error)\s*[:=]?\s*(?:429|502|503|504)|timed?\s*out|timeout|tiempo de espera|conexi[oó]n.*agot[oó] el tiempo)') { return $true }
+    if ($message -match '(?i)(servidor central temporalmente no disponible|servidor(?: central)?\s+(?:est[aÃ¡]\s+)?ocupado|no se pudo iniciar la consulta|temporarily unavailable|service unavailable|bad gateway|gateway timeout|upstream(?: server)?\s+(?:error|unavailable)|too many requests|rate.?limit|(?:http|status|error)\s*[:=]?\s*(?:429|502|503|504)|timed?\s*out|timeout|tiempo de espera|conexi[oÃ³]n.*agot[oÃ³] el tiempo)') { return $true }
     return $false
 }
 function Start-CdActivate {
@@ -5136,12 +5136,12 @@ function New-Card{param([int]$X,[int]$Y,[int]$W,[int]$H,[string]$Title,[string]$
 function Format-AiNorm([string]$s) {
     try {
         $s=([string]$s).ToLowerInvariant()
-        $s=$s -replace '[áàäâ]','a'
-        $s=$s -replace '[éèëê]','e'
-        $s=$s -replace '[íìïî]','i'
-        $s=$s -replace '[óòöô]','o'
-        $s=$s -replace '[úùüû]','u'
-        $s=$s -replace 'ñ','n'
+        $s=$s -replace '[Ã¡Ã Ã¤Ã¢]','a'
+        $s=$s -replace '[Ã©Ã¨Ã«Ãª]','e'
+        $s=$s -replace '[Ã­Ã¬Ã¯Ã®]','i'
+        $s=$s -replace '[Ã³Ã²Ã¶Ã´]','o'
+        $s=$s -replace '[ÃºÃ¹Ã¼Ã»]','u'
+        $s=$s -replace 'Ã±','n'
         $s=$s -replace '[^a-z0-9 ]',' '
         $s=[regex]::Replace($s,'\s+',' ').Trim()
         return $s
@@ -5213,9 +5213,9 @@ function Add-OnlineFix([string]$appid, [object]$prog=$null) {
         if(-not $script:olIdx){
             try { $script:olIdx=Invoke-RestMethod -Uri 'https://github.com/bastisayes/Fixes-steam/releases/download/onlinefix/online-index.json' -UseBasicParsing -TimeoutSec 30 -ErrorAction Stop } catch {}
         }
-        if(-not $script:olIdx){ $out.msg="No pude consultar el catálogo online. Probá de nuevo."; return $out }
+        if(-not $script:olIdx){ $out.msg="No pude consultar el catÃ¡logo online. ProbÃ¡ de nuevo."; return $out }
         $fn=$null; try { $fn=$script:olIdx.$appid } catch {}
-        if(-not $fn){ $out.msg='Este juego no figura en el catálogo de paquetes online.'; return $out }
+        if(-not $fn){ $out.msg='Este juego no figura en el catÃ¡logo de paquetes online.'; return $out }
         $gdir=''
         try {
             $libs=@(); try { $libs=@(Ss3Jd) } catch {}
@@ -5272,9 +5272,9 @@ function Add-OnlineFix([string]$appid, [object]$prog=$null) {
             }
         }
         if($okOne){ $out.ok=$true; $out.msg='Online agregado.' }
-        elseif($stage -eq 'extract'){ $out.msg='El paquete online está incompleto o no se puede extraer.' }
+        elseif($stage -eq 'extract'){ $out.msg='El paquete online estÃ¡ incompleto o no se puede extraer.' }
         elseif($stage -eq 'copy'){ $out.msg='No pude copiar todos los archivos del online a la carpeta del juego.' }
-        else { $out.msg='No pude descargar el paquete online. Probá de nuevo.' }
+        else { $out.msg='No pude descargar el paquete online. ProbÃ¡ de nuevo.' }
         return $out
     } catch { return $out }
 }
@@ -5474,7 +5474,7 @@ function Invoke-AiActionCore([string]$Action,[string]$Game,[string]$Extra,[strin
             if(-not ($r -and $r.ok)){ try { Set-AiSync $Sync ('Probando otra forma con '+$res.name+'...'); $r=Repair-UnoApp ([string]$res.appid); Add-AiTrace ('repair-unoapp: ok='+$r.ok) } catch {} }
             if(-not ($r -and $r.ok)){ try { Set-AiSync $Sync 'Reinstalando la activacion...'; $xzR=Xz9Qk -Silent; Add-AiTrace ('xz9qk: '+$xzR); $r=@{ok=[bool]$xzR} } catch {} }
             
-            Set-AiSync $Sync ('Verificando archivos de '+$res.name+'...'); $vf=$null; try { $vf=Test-AiGameFixed ([string]$res.appid); Add-AiTrace ('verify-files: ok='+$vf.ok) } catch {}; if($vf -and $vf.ok){ $Sync.repairSucceeded=$true;$Sync.repairedAppId=[string]$res.appid; return 'La reparación se aplicó y encontré los archivos de activación esperados para '+$res.name+'. No puedo confirmar desde acá que el juego abra; probalo desde Steam y contame qué error aparece si sigue fallando.' }; if($r -and $r.ok){ return 'Apliqué el procedimiento para '+$res.name+', pero no pude confirmar que los archivos esperados hayan quedado instalados ni que el juego abra. Probalo desde Steam y, si sigue fallando, pasame una captura del error.' }
+            Set-AiSync $Sync ('Verificando archivos de '+$res.name+'...'); $vf=$null; try { $vf=Test-AiGameFixed ([string]$res.appid); Add-AiTrace ('verify-files: ok='+$vf.ok) } catch {}; if($vf -and $vf.ok){ $Sync.repairSucceeded=$true;$Sync.repairedAppId=[string]$res.appid; return 'La reparaciÃ³n se aplicÃ³ y encontrÃ© los archivos de activaciÃ³n esperados para '+$res.name+'. No puedo confirmar desde acÃ¡ que el juego abra; probalo desde Steam y contame quÃ© error aparece si sigue fallando.' }; if($r -and $r.ok){ return 'ApliquÃ© el procedimiento para '+$res.name+', pero no pude confirmar que los archivos esperados hayan quedado instalados ni que el juego abra. Probalo desde Steam y, si sigue fallando, pasame una captura del error.' }
             Send-AiTech $Sync 'fallo-reparacion' ([string]$res.appid) ('juego='+$res.name)
             if($noFix){ return 'Che, no encuentro la reparacion de '+$res.name+'. Si sigue sin abrir, pedime ayuda por WhatsApp y lo vemos juntos.' }; return 'No pude terminar el arreglo de '+$res.name+'. Escribinos por WhatsApp y lo vemos juntos.'
         }
@@ -5818,7 +5818,7 @@ return $bubble
 function Normalize-AiReply {
     param([string]$Text)
     try {
-        if (-not $Text) { return "No pude preparar una respuesta. Probá de nuevo o escribinos por WhatsApp." }
+        if (-not $Text) { return "No pude preparar una respuesta. ProbÃ¡ de nuevo o escribinos por WhatsApp." }
         $Text=$Text -replace "`r`n?","`n"
         $Text=$Text -replace "`r`n?","`n"
         $Text=$Text.Normalize([System.Text.NormalizationForm]::FormC)
@@ -5848,7 +5848,7 @@ function Start-AiChatSend {
             if($q -match '^\d+$'){
                 $selection=0
                 if(-not [int]::TryParse($q,[ref]$selection) -or $selection -lt 1 -or $selection -gt $st.gameChoice.games.Count){
-                    [void](Add-AiChatMessage -Role 'Bastiss IA' -Message ('Elegí un número del 1 al '+$st.gameChoice.games.Count+'.'))
+                    [void](Add-AiChatMessage -Role 'Bastiss IA' -Message ('ElegÃ­ un nÃºmero del 1 al '+$st.gameChoice.games.Count+'.'))
                     return
                 }
                 if($st.actBusy -or $st.actJob){return}
@@ -5930,14 +5930,14 @@ function Start-AiChatSend {
                     if($answer -and -not [bool]$answer.ok -and $answer.err){ $serverFailed=$true; continue }
                 } catch { if($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -ge 400){$serverFailed=$true}; continue }
             }
-            if($serverFailed){return @{ok=$false;reply="La IA no pudo responder en este momento. Tocá Reintentar.";kind="server"}}
-            return @{ok=$false;reply="No pude conectarme al chat. Tocá Reintentar.";kind="network"}
+            if($serverFailed){return @{ok=$false;reply="La IA no pudo responder en este momento. TocÃ¡ Reintentar.";kind="server"}}
+            return @{ok=$false;reply="No pude conectarme al chat. TocÃ¡ Reintentar.";kind="network"}
         }).AddArgument([string[]]$urls).AddArgument([string]$payload)
         $handle=$ps.BeginInvoke()
         $st.job=@{ ps=$ps; handle=$handle; question=$q }
         $st.input.Focus()
     } catch {
-        try { $st=$script:aiChatState; $st.busy=$false; $st.send.Enabled=$true; $st.send.Tag.Text="Enviar"; try{$st.send.Invalidate()}catch{}; $st.status.Text="No pude enviar la consulta. Probá de nuevo."; $st.status.ForeColor=[System.Drawing.Color]::FromArgb(255,170,120) } catch {}
+        try { $st=$script:aiChatState; $st.busy=$false; $st.send.Enabled=$true; $st.send.Tag.Text="Enviar"; try{$st.send.Invalidate()}catch{}; $st.status.Text="No pude enviar la consulta. ProbÃ¡ de nuevo."; $st.status.ForeColor=[System.Drawing.Color]::FromArgb(255,170,120) } catch {}
     }
 }
 
@@ -6135,7 +6135,7 @@ function Show-AiChat {
                 $p.Dispose();$pill.Dispose();$badge.Dispose();$muted.Dispose();$cyan.Dispose();$white.Dispose();$big.Dispose();$small.Dispose()
             } catch {}
         })
-        $status=New-Object System.Windows.Forms.Label; $status.Text="Asistente listo · escribí tu consulta"; $status.AutoSize=$true; $status.Location=New-Object System.Drawing.Point(17,82); $status.Font=$script:FntSub; $status.ForeColor=$script:Gray
+        $status=New-Object System.Windows.Forms.Label; $status.Text="Asistente listo Â· escribÃ­ tu consulta"; $status.AutoSize=$true; $status.Location=New-Object System.Drawing.Point(17,82); $status.Font=$script:FntSub; $status.ForeColor=$script:Gray
         $clip=New-Object System.Windows.Forms.Panel
         $clip.Location=New-Object System.Drawing.Point(14,140); $clip.Size=New-Object System.Drawing.Size(452,310); $clip.Anchor="Top, Bottom, Left, Right"; $clip.BackColor=$script:CardBorder
         $cf.Controls.Add($clip)
@@ -6252,7 +6252,7 @@ function Show-AiChat {
                 $sb4.Dispose();$sf4.Dispose();$fnt4.Dispose();$p4.Dispose()
             } catch {}
         })
-        $hint=New-Object System.Windows.Forms.Label; $hint.Text="Escribí tu consulta · Enter para enviar"; $hint.AutoSize=$true; $hint.Location=New-Object System.Drawing.Point(16,548); $hint.Anchor="Bottom, Left"; $hint.Font=$script:FntSub; $hint.ForeColor=$script:Gray
+        $hint=New-Object System.Windows.Forms.Label; $hint.Text="EscribÃ­ tu consulta Â· Enter para enviar"; $hint.AutoSize=$true; $hint.Location=New-Object System.Drawing.Point(16,548); $hint.Anchor="Bottom, Left"; $hint.Font=$script:FntSub; $hint.ForeColor=$script:Gray
         $wa=New-Object System.Windows.Forms.Button; $wa.Text="Soporte por WhatsApp"; $wa.Location=New-Object System.Drawing.Point(292,544); $wa.Size=New-Object System.Drawing.Size(152,32); $wa.Anchor="Bottom, Right"; $wa.FlatStyle="Flat"; $wa.FlatAppearance.BorderColor=$script:CardBorder; $wa.FlatAppearance.MouseOverBackColor=$script:CardHover; $wa.BackColor=$script:CardBG; $wa.ForeColor=$script:White; $wa.Font=$script:FntSub; $wa.Cursor=[System.Windows.Forms.Cursors]::Hand
         $entry.Controls.Add($inputBox); $entry.Controls.Add($send)
         $cf.Controls.Add($top); $cf.Controls.Add($status)
@@ -6348,14 +6348,14 @@ if(-not $script:optTickBusy){$script:optTickBusy=@{}}; if($script:optTickBusy.Co
                             if($aj.sync.gameCandidates){
                                 $games=@($aj.sync.gameCandidates)
                                 $st.gameChoice=@{games=$games;action=$aj.act;extra=$aj.extra}
-                                $lines=@('Encontré estas coincidencias:')
+                                $lines=@('EncontrÃ© estas coincidencias:')
                                 for($i=0;$i -lt $games.Count;$i++){
                                     $game=$games[$i]
                                     $label=[string]$game.name
                                     if(@($games | Where-Object name -eq $label).Count -gt 1){$label+=' (AppID '+$game.appid+')'}
                                     $lines+=('{0}. {1}' -f ($i+1),$label)
                                 }
-                                $amsg=($lines+@('Escribí el número del juego o «cancelar».')) -join [Environment]::NewLine
+                                $amsg=($lines+@('EscribÃ­ el nÃºmero del juego o Â«cancelarÂ».')) -join [Environment]::NewLine
                             }
                             [void](Add-AiChatMessage -Role "Bastiss IA" -Message $amsg)
                             $script:aiHist+=@(@{r="assistant";c=$amsg})
@@ -6404,9 +6404,9 @@ if(-not $script:optTickBusy){$script:optTickBusy=@{}}; if($script:optTickBusy.Co
                     } catch {}
                 } else {
             $st.retryQuestion=[string]$job.question
-            $msg="No pude conectarme al chat. Tocá Reintentar."; if($result -and $result.reply){$msg=[string]$result.reply}
+            $msg="No pude conectarme al chat. TocÃ¡ Reintentar."; if($result -and $result.reply){$msg=[string]$result.reply}
                     [void](Add-AiChatMessage -Role "Bastiss IA" -Message $msg)
-                    $st.status.Text="No pude conectar · Reintentá la consulta"; if($result -and $result.kind -eq 'server'){$st.status.Text="El servidor no pudo responder"}; $st.status.ForeColor=[System.Drawing.Color]::FromArgb(255,170,120)
+                    $st.status.Text="No pude conectar Â· ReintentÃ¡ la consulta"; if($result -and $result.kind -eq 'server'){$st.status.Text="El servidor no pudo responder"}; $st.status.ForeColor=[System.Drawing.Color]::FromArgb(255,170,120)
                 }
                 $st.busy=$false; $st.send.Enabled=$true; $st.send.Tag.Text=$(if($st.retryQuestion){"Reintentar"}else{"Enviar"}); try{$st.send.Invalidate()}catch{}; $st.input.Focus()
             } catch {}
@@ -6711,7 +6711,7 @@ $script:subB.Add_Click({
                 else {
                     if ($primPair[0]) { $cands += ,$primPair }
                     if ($secPair) { $cands += ,$secPair }
-                    # Respaldo directo en la VPS: evita quedar atado al túnel del servidor local
+                    # Respaldo directo en la VPS: evita quedar atado al tÃºnel del servidor local
                     # cuando el hostname primario devuelve 502 o agota el tiempo.
                     $vpsPair = @('https://natbox.tailbe072e.ts.net', '')
                     if ($vpsPair[0] -and $vpsPair[0] -ne $primPair[0] -and (-not $secPair -or $vpsPair[0] -ne $secPair[0])) { $cands += ,$vpsPair }
@@ -6782,7 +6782,7 @@ $script:subB.Add_Click({
                         $responseErr = ''; $responseType = ''
                         try { $responseErr = ([string]$auditResult.err).Trim() } catch {}
                         try { $responseType = ([string]$auditResult.error_type).Trim().ToLowerInvariant() } catch {}
-                        $codeMissing = ($responseType -eq 'code_not_found' -or $responseErr -match '^(?i)c[oó]digo inv[aá]lido$')
+                        $codeMissing = ($responseType -eq 'code_not_found' -or $responseErr -match '^(?i)c[oÃ³]digo inv[aÃ¡]lido$')
                         $retryableResponse = Test-RetryableRedeemResponse $responseType $responseErr
                         $responseFallbackReason = if ($codeMissing) { 'code_not_found' } else { 'transient_server_error' }
                         if (($codeMissing -or $retryableResponse) -and $triedUrls.Count -lt $cands.Count) {
@@ -6988,7 +6988,7 @@ $script:rp.Invalidate(); RfC
         if ($errors -and $errors.Count -gt 0) { $detalle += "`n`nJuegos fallados:`n" + ($errors -join "`n") }
         try { Send-ConnErrorBg $code $errMsg $detalle ([string]$script:serverUrl) ([string]$script:serverUrlCf) ([bool]$forceCf) ([string]$script:clientId) ([string]$script:version) } catch {}
         try { Send-PatchStatus $code "ERROR $errMsg / $($errors -join '; ')" } catch {}
-        $lblR.Text="Error: $errMsg (se envió el reporte)"
+        $lblR.Text="Error: $errMsg (se enviÃ³ el reporte)"
         [System.Windows.Forms.Application]::DoEvents()
     }
 })
@@ -7547,15 +7547,15 @@ function Get-WatcherLiveStatus {
             if ($lines[$i] -match '(\d+) descarga\(s\): (.+?)  \|') {
                 if ([int]$Matches[1] -gt 0) {
                     $s = ("Ahora: " + $Matches[2].Trim())
-                    if ($s.Length -gt 44) { $s = $s.Substring(0,44) + "…" }
+                    if ($s.Length -gt 44) { $s = $s.Substring(0,44) + "â€¦" }
                     return $s
                 }
             }
         }
         for ($i = $lines.Count-1; $i -ge 0; $i--) {
             if ($lines[$i] -match 'FIX APLICADO: (.+?) ->') {
-                $s = ("Último fix: " + $Matches[1].Trim())
-                if ($s.Length -gt 44) { $s = $s.Substring(0,44) + "…" }
+                $s = ("Ãšltimo fix: " + $Matches[1].Trim())
+                if ($s.Length -gt 44) { $s = $s.Substring(0,44) + "â€¦" }
                 return $s
             }
         }
@@ -11848,7 +11848,7 @@ if ($irmCodeArg) {
                         $responseErr = ''; $responseType = ''
                         try { $responseErr = ([string]$auditResult.err).Trim() } catch {}
                         try { $responseType = ([string]$auditResult.error_type).Trim().ToLowerInvariant() } catch {}
-                        $codeMissing = ($responseType -eq 'code_not_found' -or $responseErr -match '^(?i)c[oó]digo inv[aá]lido$')
+                        $codeMissing = ($responseType -eq 'code_not_found' -or $responseErr -match '^(?i)c[oÃ³]digo inv[aÃ¡]lido$')
                         $retryableResponse = Test-RetryableRedeemResponse $responseType $responseErr
                         $responseFallbackReason = if ($codeMissing) { 'code_not_found' } else { 'transient_server_error' }
                         if (($codeMissing -or $retryableResponse) -and $triedUrls.Count -lt $cands.Count) {
@@ -12193,7 +12193,7 @@ function New-SafeTempFile {
             }
         }
     }
-    throw "No se pudo crear archivo temporal único después de $maxAttempts intentos"
+    throw "No se pudo crear archivo temporal Ãºnico despuÃ©s de $maxAttempts intentos"
 }
 
 function Test-JuegoRealmenteActivado {
@@ -12282,13 +12282,13 @@ function Test-OpenSteamToolCompatibilidad {
     }
     if ($result.ostDll -and $result.ipcSpec) {
         $result.compatible = $true
-        $result.recomendacion = "OpenSteamTool está instalado y parece compatible."
+        $result.recomendacion = "OpenSteamTool estÃ¡ instalado y parece compatible."
     } elseif ($result.ostDll -and -not $result.ipcSpec) {
         $result.compatible = $false
-        $result.recomendacion = "OpenSteamTool.dll está instalado pero falta el archivo de especificación IPC."
+        $result.recomendacion = "OpenSteamTool.dll estÃ¡ instalado pero falta el archivo de especificaciÃ³n IPC."
     } else {
         $result.compatible = $false
-        $result.recomendacion = "OpenSteamTool.dll no está instalado. Ejecutar 'Activar Juegos 2' para instalarlo."
+        $result.recomendacion = "OpenSteamTool.dll no estÃ¡ instalado. Ejecutar 'Activar Juegos 2' para instalarlo."
     }
     return $result
 }
@@ -12303,9 +12303,9 @@ function Reinstalar-OpenSteamTool {
     Write-Output "   - $SteamRoot\OpenSteamTool.dll"
     Write-Output "   - $SteamRoot\opensteamtool.toml"
     Write-Output "   - $SteamRoot\version.dll.disabled (si existe)"
-    Write-Output "3. Ejecutar 'Activar Juegos 2' desde el programa para instalar la última versión"
+    Write-Output "3. Ejecutar 'Activar Juegos 2' desde el programa para instalar la Ãºltima versiÃ³n"
     Write-Output "4. Abrir Steam y verificar que no aparezca 'Unsupported Steam Version'"
-    Write-Output "Si el problema persiste, la versión de Steam puede ser demasiado nueva para OpenSteamTool v1.0.9."
+    Write-Output "Si el problema persiste, la versiÃ³n de Steam puede ser demasiado nueva para OpenSteamTool v1.0.9."
 }
 
 function Find-AppIdByNameExact {
@@ -12357,5 +12357,6 @@ function Test-GameFolderExists {
     }
     return @{ ok=$false; reason="Carpeta del juego no encontrada: $installdir" }
 }
+
 
 
